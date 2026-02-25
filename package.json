@@ -1,0 +1,25 @@
+{
+  "name": "y",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/o-bakhmatska/aqa_js_playwright#readme",
+  "bugs": {
+    "url": "https://github.com/o-bakhmatska/aqa_js_playwright/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/o-bakhmatska/aqa_js_playwright.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {},
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^25.3.0"
+  },
+  "dependencies": {
+    "dotenv": "^17.3.1"
+  }
+}
