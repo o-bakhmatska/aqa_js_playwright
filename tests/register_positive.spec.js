@@ -1,29 +1,32 @@
 import { test, expect } from '@playwright/test';
+import { HeroPage } from '../pages/HeroPage';
+import { RegistrationModal } from '../pages/RegistrationModal';
 
 test.describe('Registration positive tests', () => {
 
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: /sign up/i }).click();
-    await expect(page.locator('.modal')).toBeVisible();
-  });
+  test('Should successfully register new user', async ({ page }) => {
+    const hero = new HeroPage(page);
+    const registration = new RegistrationModal(page);
 
-  test('Should successfully register a new user', async ({ page }) => {
+    await hero.open();
+    await hero.clickSignUp();
+    await registration.expectVisible();
+
     const uniqueEmail = `user_${Date.now()}@test.com`;
 
-    await page.fill('#signupName', 'Anna');
-    await page.fill('#signupLastName', 'Lee');
-    await page.fill('#signupEmail', uniqueEmail);
-    await page.fill('#signupPassword', 'Password1');
-    await page.fill('#signupRepeatPassword', 'Password1');
+    await registration.fillForm({
+      name: 'Anna',
+      lastName: 'Lee',
+      email: uniqueEmail,
+      password: 'Password1',
+      repeatPassword: 'Password1'
+    });
 
-    const registerButton = page.getByRole('button', { name: /register/i });
+    await expect(registration.registerButton).toBeEnabled();
+    await registration.submit();
 
-    await expect(registerButton).toBeEnabled();
-    await registerButton.click();
-
-    await expect(page.locator('.modal')).toHaveCount(0);
-    await expect(page).toHaveURL(/.*garage/);
+    await expect(registration.modal).toHaveCount(0);
+    await expect(page).toHaveURL(/garage/);
   });
 
 });

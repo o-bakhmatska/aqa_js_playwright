@@ -1,59 +1,79 @@
+// register.negative.spec.js
+
 import { test, expect } from '@playwright/test';
+import { HeroPage } from '../pages/HeroPage';
+import { RegistrationModal } from '../pages/RegistrationModal';
 
 test.describe('Registration negative tests', () => {
 
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('button', { name: /sign up/i }).click();
-    await expect(page.locator('.modal')).toBeVisible();
+    const hero = new HeroPage(page);
+    const registration = new RegistrationModal(page);
+
+    await hero.open();
+    await hero.clickSignUp();
+    await registration.expectVisible();
   });
 
-  test('Should not allow registration if user already exists', async ({ page }) => {
+  test('Should not allow existing user', async ({ page }) => {
+    const registration = new RegistrationModal(page);
 
-    await page.fill('#signupName', 'Test');
-    await page.fill('#signupLastName', 'TEST');
-    await page.fill('#signupEmail', 'test11@test.com');
-    await page.fill('#signupPassword', 'Password1');
-    await page.fill('#signupRepeatPassword', 'Password1');
+    await registration.fillForm({
+      name: 'Test',
+      lastName: 'TEST',
+      email: 'test11@test.com',
+      password: 'Password1',
+      repeatPassword: 'Password1'
+    });
 
-    await page.getByRole('button', { name: /register/i }).click();
+    await registration.submit();
 
-    await expect(page.getByText('User already exists')).toBeVisible();
+    await expect(registration.error('User already exists')).toBeVisible();
   });
 
-  test('Should not allow submit empty registration form', async ({ page }) => {
-    const registerButton = page.getByRole('button', { name: /register/i });
-    await expect(registerButton).toBeDisabled();
-  });
-
-  test('Register button should be disabled if at least one field is invalid', async ({ page }) => {
-
-    await page.fill('#signupName', 'John');
-    await page.fill('#signupLastName', 'Doe');
-    await page.fill('#signupEmail', 'wrong-email');
-    await page.fill('#signupPassword', 'Password1');
-    await page.fill('#signupRepeatPassword', 'Password1');
-
-    await expect(page.getByRole('button', { name: /register/i })).toBeDisabled();
-  });
-
-  test('Should not accept invalid password', async ({ page }) => {
-
-    await page.fill('#signupPassword', 'password');
-    await page.fill('#signupRepeatPassword', 'password');
-
-    await expect(page.getByText(/Password has to be from 8 to 15 characters long and contain at least one integer, one capital, and one small letter/i)).toBeVisible();
-    await expect(page.getByRole('button', { name: /register/i })).toBeDisabled();
+  test('Register button disabled if form empty', async ({ page }) => {
+    const registration = new RegistrationModal(page);
+    await expect(registration.registerButton).toBeDisabled();
   });
 
   test('Should not allow registration if passwords do not match', async ({ page }) => {
+    const registration = new RegistrationModal(page);
 
-    await page.fill('#signupPassword', 'Password1');
-    await page.fill('#signupRepeatPassword', 'Password2');
-    await page.locator('.modal-title').click();
+    await registration.passwordInput.fill('Password1');
+    await registration.repeatPasswordInput.fill('Password2');
+    await registration.title.click(); 
 
-    await expect(page.getByText(/do not match/i)).toBeVisible();
-    await expect(page.getByRole('button', { name: /register/i })).toBeDisabled();
+    await expect(
+      registration.error('Passwords do not match')
+    ).toBeVisible();
+
+    await expect(registration.registerButton).toBeDisabled();
+  });
+
+  test('Should not accept invalid password', async ({ page }) => {
+    const registration = new RegistrationModal(page);
+
+    await registration.passwordInput.fill('password');
+    await registration.repeatPasswordInput.fill('password');
+    await registration.title.click();
+
+    await expect(registration.passwordError()).toContainText('Password has to be from 8 to 15 characters long and contain at least one integer, one capital, and one small letter');
+
+    await expect(registration.registerButton).toBeDisabled();
+  });
+
+  test('Register button should be disabled if at least one field is invalid', async ({ page }) => {
+    const registration = new RegistrationModal(page);
+
+    await registration.fillForm({
+      name: 'John',
+      lastName: 'Doe',
+      email: 'wrong-email',
+      password: 'Password1',
+      repeatPassword: 'Password1'
+    });
+
+    await expect(registration.registerButton).toBeDisabled();
   });
 
 });
